@@ -32,7 +32,7 @@ security definer set search_path = public
 as $$
 begin
   perform net.http_post(
-    url     := 'https://jlyiphltgjnwbvflxixv.supabase.co/functions/v1/paminnelser',
+    url     := 'https://jlyiphltgjnwbvflxixv.supabase.co/functions/v1/Paminnelser',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-hemmelig', 'BYTT-MEG'),
     body    := innhold
   );

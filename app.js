@@ -564,7 +564,7 @@ function bindHendelser() {
 
   $('#slaPaVarsler')?.addEventListener('click', slaPaVarsler);
   $('#testVarsel')?.addEventListener('click', async () => {
-    const { error } = await db.functions.invoke('paminnelser', { body: { type: 'test' } });
+    const { error } = await db.functions.invoke('Paminnelser', { body: { type: 'test' } });
     if (error) return feil(error);
     melding('Testvarsel sendt – sjekk varslene');
   });
