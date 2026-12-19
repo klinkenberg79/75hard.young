@@ -5,7 +5,7 @@
 // =====================================================================
 
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
+import { SUPABASE_URL, SUPABASE_KEY, VAPID_PUBLIC_KEY } from './config.js';
 import {
   MAL, MILEPAELER, RUTER, iDag, leggTil, penDato, erSondag,
   antallKryss, erFullfort, beregn, dagsliste,
@@ -393,6 +393,7 @@ function visMeg() {
       <label>Mitt skill<input id="skill" value="${esc(b.skill)}" placeholder="F.eks. håndstående"></label>
       <button class="hovedknapp" id="lagreMal">Lagre</button>
     </section>
+    ${visVarselkort()}
     <section class="kort">
       <h2>Legg appen på hjemskjermen</h2>
       <p class="liten">Åpne appen i Safari, trykk på Del-knappen (firkant med pil opp) og velg «Legg til på Hjem-skjerm».</p>
@@ -442,8 +443,65 @@ function visAdmin() {
         <label class="hake"><input type="checkbox" data-innfridd="${b.id}" ${b.innfridd ? 'checked' : ''}> Gitt</label></div>
       </div>`).join('') : '<p class="liten">Ingen milepæler nådd ennå.</p>'}
     </section>
+    ${visVarselkort()}
     ${loggUtKnapp()}`;
   return html;
+}
+
+// ---------- PÅMINNELSER ----------
+
+function erHjemskjerm() {
+  return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+}
+
+function visVarselkort() {
+  const kanPush = 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  let innhold;
+  if (!kanPush || !erHjemskjerm()) {
+    innhold = `<p class="liten">Påminnelser virker bare når appen er lagt på hjemskjermen og åpnet derfra.
+      Åpne siden i Safari → Del → «Legg til på Hjem-skjerm».</p>`;
+  } else if (Notification.permission === 'granted') {
+    innhold = `<p>✅ Påminnelser er på.</p>
+      <button class="hovedknapp" id="slaPaVarsler">Koble til på nytt</button>
+      <button class="lenkeknapp" id="testVarsel">Send et testvarsel</button>`;
+  } else if (Notification.permission === 'denied') {
+    innhold = `<p class="liten">Varsler er slått av. Gå til Innstillinger → Varslinger → Karoline75 og slå dem på.</p>`;
+  } else {
+    innhold = `<p class="liten">${state.meg.rolle === 'admin'
+      ? 'Få beskjed om milepæler, belønninger og glipp.'
+      : 'Få påminnelse kl. 07, 17 og 20.30 når dagen ikke er fullført.'}</p>
+      <button class="hovedknapp" id="slaPaVarsler">🔔 Slå på påminnelser</button>`;
+  }
+  return `<section class="kort"><h2>Påminnelser</h2>${innhold}</section>`;
+}
+
+// Gjør om den offentlige nøkkelen til formatet nettleseren vil ha
+function nokkelTilBytes(base64) {
+  const fyll = '='.repeat((4 - (base64.length % 4)) % 4);
+  const raw = atob((base64 + fyll).replace(/-/g, '+').replace(/_/g, '/'));
+  return Uint8Array.from(raw, (c) => c.charCodeAt(0));
+}
+
+async function slaPaVarsler() {
+  try {
+    const svar = await Notification.requestPermission();
+    if (svar !== 'granted') { melding('Varsler ble ikke tillatt'); return tegn(); }
+    const reg = await navigator.serviceWorker.ready;
+    const abonnement = await reg.pushManager.subscribe({
+      userVisibleOnly: true,
+      applicationServerKey: nokkelTilBytes(VAPID_PUBLIC_KEY),
+    });
+    const j = abonnement.toJSON();
+    const { error } = await db.from('push_abonnement').upsert(
+      { bruker_id: state.meg.id, endpoint: j.endpoint, p256dh: j.keys.p256dh, auth: j.keys.auth },
+      { onConflict: 'endpoint' },
+    );
+    if (error) return feil(error);
+    melding('Påminnelser er på 🔔');
+    tegn();
+  } catch (e) {
+    feil(e);
+  }
 }
 
 function loggUtKnapp() {
@@ -503,6 +561,13 @@ function bindLoggUt() {
 
 function bindHendelser() {
   bindLoggUt();
+
+  $('#slaPaVarsler')?.addEventListener('click', slaPaVarsler);
+  $('#testVarsel')?.addEventListener('click', async () => {
+    const { error } = await db.functions.invoke('paminnelser', { body: { type: 'test' } });
+    if (error) return feil(error);
+    melding('Testvarsel sendt – sjekk varslene');
+  });
 
   document.querySelectorAll('[data-rute]').forEach((k) => k.addEventListener('click', () => {
     const dag = state.dager.find((d) => d.dato === k.dataset.dato) || {};
@@ -564,6 +629,9 @@ function bindHendelser() {
 // =====================================================================
 // OPPSTART
 // =====================================================================
+
+// Registrer service workeren (trengs for varsler)
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
 
 async function start() {
   const { data: { session } } = await db.auth.getSession();
