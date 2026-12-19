@@ -1,0 +1,5 @@
+# Filer Git skal ignorere (ikke lagre i GitHub)
+.DS_Store
+Thumbs.db
+.env
+node_modules/

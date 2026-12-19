@@ -1,0 +1,52 @@
+/* Farger hentet fra sjekklisten: mørk blå, rød og lys sandfarge */
+:root {
+  --bla: #1c2541;
+  --rod: #c0392b;
+  --sand: #f1efe4;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--sand);
+  color: var(--bla);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.kort {
+  max-width: 420px;
+  margin: 24px;
+  padding: 32px 24px;
+  background: white;
+  border-radius: 20px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  text-align: center;
+}
+
+h1 {
+  font-size: 2.6rem;
+  margin: 4px 0 20px;
+}
+
+.rod { color: var(--rod); }
+
+.liten {
+  color: var(--rod);
+  font-size: 0.75rem;
+  font-weight: bold;
+  letter-spacing: 0.1em;
+}
+
+.sitat {
+  margin-top: 28px;
+  font-style: italic;
+  font-weight: bold;
+}
+
+.sitat span {
+  font-weight: normal;
+  font-size: 0.9rem;
+}
