@@ -7,8 +7,61 @@
 
 import webpush from 'npm:web-push@3.6.7';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-// Samme regler som appen bruker – hentet rett fra nettsiden
-import { beregn, erFullfort, erSondag, RUTER } from 'https://klinkenberg79.github.io/75hard.young/logikk.js';
+
+// ---------- Reglene (kopi av logikk.js i appen) ----------
+// Supabase kan ikke hente filer fra nettsiden vår, så de reglene
+// tjenesten trenger er kopiert hit. Endrer du reglene i logikk.js,
+// må du endre dem her også.
+
+const MAL = 75;
+const RUTER: [string, string][] = [
+  ['okt1', 'Økt 1'], ['okt2', 'Økt 2'], ['ute', 'Én økt ute'], ['vann', 'Vann'],
+  ['spist', 'Spist nok'], ['lest', 'Lest'], ['ovd_skill', 'Øvd på skill'],
+];
+
+function tilStreng(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function fraStreng(s: string) {
+  const [y, m, d] = s.split('-').map(Number);
+  return new Date(y, m - 1, d, 12);
+}
+function leggTil(s: string, antall: number) {
+  const d = fraStreng(s);
+  d.setDate(d.getDate() + antall);
+  return tilStreng(d);
+}
+function erSondag(s: string) {
+  return fraStreng(s).getDay() === 0;
+}
+// deno-lint-ignore no-explicit-any
+function erFullfort(dag: any) {
+  return !!dag && (dag.hviledag || RUTER.every(([k]) => dag[k]));
+}
+// deno-lint-ignore no-explicit-any
+function beregn(forsok: any, dager: any[], idag: string) {
+  const perDato: Record<string, unknown> = {};
+  for (const d of dager) perDato[d.dato] = d;
+  if (idag < forsok.startdato) {
+    return { status: 'venter', dagerTilStart: Math.round((fraStreng(forsok.startdato).getTime() - fraStreng(idag).getTime()) / 86400000) };
+  }
+  let fullforte = 0;
+  let glippPaRad = 0;
+  for (let d = forsok.startdato; d < idag; d = leggTil(d, 1)) {
+    if (erFullfort(perDato[d])) {
+      fullforte++;
+      glippPaRad = 0;
+      if (fullforte === MAL) return { status: 'fullfort', fullforte };
+    } else {
+      glippPaRad++;
+      if (glippPaRad >= 2) return { status: 'brudd', fullforte };
+    }
+  }
+  const idagFullfort = erFullfort(perDato[idag]);
+  const totalt = fullforte + (idagFullfort ? 1 : 0);
+  if (totalt >= MAL) return { status: 'fullfort', fullforte: MAL };
+  return { status: 'aktiv', fullforte: totalt, dagNr: idagFullfort ? totalt : totalt + 1, glippIGar: glippPaRad === 1 };
+}
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
