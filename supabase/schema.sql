@@ -6,7 +6,7 @@
 -- ---------------------------------------------------------------
 -- 1. PROFILER
 -- Én rad per bruker. "rolle" bestemmer om du er vanlig bruker
--- eller admin (pappa).
+-- eller admin (BonusPappa).
 -- ---------------------------------------------------------------
 create table public.profiler (
   id         uuid primary key references auth.users(id) on delete cascade,
@@ -91,7 +91,7 @@ create table public.belonninger (
   forsok_id  bigint not null references public.forsok(id) on delete cascade,
   milepael   int  not null check (milepael in (30, 60, 75)),
   valg       text,                            -- f.eks. «Sushi» eller eget ønske
-  innfridd   boolean not null default false,  -- pappa krysser av når den er gitt
+  innfridd   boolean not null default false,  -- BonusPappa krysser av når den er gitt
   opprettet  timestamptz not null default now(),
   unique (forsok_id, milepael)
 );

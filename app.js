@@ -16,7 +16,7 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 // «state» er appens korttidshukommelse mens den er åpen
 const state = {
   meg: null,        // min egen profil
-  bruker: null,     // profilen vi ser på (Karoline – også når pappa er admin)
+  bruker: null,     // profilen vi ser på (Karoline – også når BonusPappa er admin)
   forsok: null,     // aktivt forsøk
   alleForsok: [],
   dager: [],
@@ -216,7 +216,7 @@ function visIdag() {
   const s = state.status;
   if (!state.forsok) {
     return `<section class="kort sentrert"><h2>Snart i gang!</h2>
-      <p>Startdatoen er ikke satt ennå. Pappa legger den inn.</p></section>`;
+      <p>Startdatoen er ikke satt ennå. BonusPappa legger den inn.</p></section>`;
   }
   if (s.status === 'venter') {
     return `<section class="kort sentrert">
