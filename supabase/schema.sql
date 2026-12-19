@@ -106,6 +106,13 @@ alter table public.forsok      enable row level security;
 alter table public.dager       enable row level security;
 alter table public.belonninger enable row level security;
 
+-- Gi innloggede brukere lov til å bruke tabellene i det hele tatt.
+-- (RLS-reglene under bestemmer så HVILKE rader de får se.)
+grant usage on schema public to authenticated;
+grant select, update on public.profiler to authenticated;
+grant select, insert, update, delete on public.forsok, public.dager, public.belonninger to authenticated;
+grant execute on function public.er_admin() to authenticated;
+
 -- Profiler: les og endre egen profil, admin alle.
 create policy "profil_les"   on public.profiler for select using (id = auth.uid() or public.er_admin());
 create policy "profil_endre" on public.profiler for update
