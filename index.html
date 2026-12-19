@@ -3,22 +3,25 @@
 <head>
   <!-- Tegnsett: gjør at æ, ø og å vises riktig -->
   <meta charset="UTF-8">
-  <!-- Gjør at siden tilpasser seg mobilskjermen i stedet for å vise en liten PC-side -->
+  <!-- Gjør at siden tilpasser seg mobilskjermen -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <!-- Navnet som vises i fanen og under ikonet på hjemskjermen -->
   <title>Karoline75</title>
+
+  <!-- Gjør at den oppfører seg som en app når den ligger på hjemskjermen -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Karoline75">
-  <meta name="theme-color" content="#1c2541">
-  <!-- Henter utseendet fra en egen fil -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="apple-touch-icon" href="ikoner/apple-touch-icon.png">
+  <meta name="theme-color" content="#f1efe4">
+
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <main class="kort">
-    <p class="liten">75 DAGER · ÉN RUTE OM GANGEN</p>
-    <h1>Karoline<span class="rod">75</span></h1>
-    <p>Hei Karoline! 👋</p>
-    <p>Appen din er under bygging. Snart kan du krysse av dagene dine her.</p>
-    <p class="sitat">Nana korobi ya oki<br><span>Fall sju ganger, reis deg åtte</span></p>
-  </main>
+  <!-- Alt innhold tegnes inn her av app.js -->
+  <div id="app"><p class="laster">Laster …</p></div>
+
+  <!-- type="module" lar filene hente kode fra hverandre (import) -->
+  <script type="module" src="app.js"></script>
 </body>
 </html>

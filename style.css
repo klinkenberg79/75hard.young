@@ -1,52 +1,311 @@
-/* Farger hentet fra sjekklisten: mørk blå, rød og lys sandfarge */
+/* =====================================================================
+   style.css – utseendet
+   Fargene er hentet fra sjekklisten: mørk blå, rød og sand.
+   ===================================================================== */
+
 :root {
   --bla: #1c2541;
   --rod: #c0392b;
   --sand: #f1efe4;
+  --gronn: #2e9e5b;
+  --oransje: #e8a33d;
+  --gra: #d9d6c8;
+  --hvit: #ffffff;
 }
+
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: var(--sand);
   color: var(--bla);
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.kort {
-  max-width: 420px;
-  margin: 24px;
-  padding: 32px 24px;
-  background: white;
-  border-radius: 20px;
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
-  text-align: center;
-}
-
-h1 {
-  font-size: 2.6rem;
-  margin: 4px 0 20px;
-}
+h1 { font-size: 2.6rem; margin: 4px 0 20px; }
+h2 { font-size: 1.2rem; margin: 0 0 12px; }
+p { margin: 6px 0; line-height: 1.4; }
 
 .rod { color: var(--rod); }
-
-.liten {
+.liten { font-size: 0.85rem; opacity: 0.75; }
+.laster { text-align: center; margin-top: 40vh; }
+.overtittel {
   color: var(--rod);
   font-size: 0.75rem;
   font-weight: bold;
   letter-spacing: 0.1em;
+  margin: 0;
 }
 
-.sitat {
-  margin-top: 28px;
-  font-style: italic;
+/* ---------- Oppsett ---------- */
+
+.side {
+  max-width: 520px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px 110px;
+}
+
+.kort {
+  background: var(--hvit);
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+}
+
+.sentrert { text-align: center; }
+main.kort { max-width: 420px; margin: 15vh auto 0; }
+
+/* ---------- Innlogging og skjema ---------- */
+
+input, textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 16px;       /* 16px hindrer at iPhone zoomer inn */
+  padding: 12px;
+  margin: 6px 0 12px;
+  border: 1px solid var(--gra);
+  border-radius: 10px;
+  background: #fbfaf6;
+  color: var(--bla);
+}
+
+label { display: block; font-weight: 600; font-size: 0.9rem; }
+
+.hovedknapp {
+  width: 100%;
+  padding: 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--bla);
+  color: white;
+  font-size: 1rem;
   font-weight: bold;
 }
 
-.sitat span {
-  font-weight: normal;
+.lenkeknapp {
+  display: block;
+  margin: 12px auto 0;
+  background: none;
+  border: 0;
+  color: var(--bla);
+  opacity: 0.7;
   font-size: 0.9rem;
+  text-decoration: underline;
+}
+
+/* ---------- Toppen: ring med dagnummer ---------- */
+
+.topp { display: flex; align-items: center; gap: 18px; }
+
+.ring {
+  --p: 0;
+  width: 96px;
+  height: 96px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: conic-gradient(var(--rod) calc(var(--p) * 1%), var(--gra) 0);
+}
+.ring > div {
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  background: white;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.ring strong { font-size: 1.8rem; line-height: 1; }
+.ring span { font-size: 0.75rem; opacity: 0.7; }
+
+.stortall { font-size: 4rem; font-weight: 800; color: var(--rod); line-height: 1; }
+
+/* ---------- Sjekklisten ---------- */
+
+.datovalg { display: flex; gap: 8px; margin-bottom: 14px; }
+.datovalg button {
+  flex: 1;
+  padding: 8px;
+  border: 1px solid var(--gra);
+  border-radius: 20px;
+  background: none;
+  color: var(--bla);
+  font-weight: 600;
+}
+.datovalg .valgt { background: var(--bla); color: white; border-color: var(--bla); }
+
+.ruter { display: grid; gap: 8px; }
+
+.rute {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  text-align: left;
+  border: 2px solid var(--gra);
+  border-radius: 14px;
+  background: #fbfaf6;
+  color: var(--bla);
+  font: inherit;
+  transition: transform 0.1s, background 0.2s;
+}
+.rute:active { transform: scale(0.98); }
+.rute small { display: block; opacity: 0.65; font-size: 0.8rem; }
+.rute .boks {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 2px solid var(--gra);
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  font-weight: bold;
+  color: white;
+}
+.rute.krysset { border-color: var(--gronn); background: #eaf6ee; }
+.rute.krysset .boks { background: var(--gronn); border-color: var(--gronn); }
+
+.teller { text-align: center; font-weight: 600; margin-top: 12px; }
+.logg { margin-top: 16px; }
+.hvile { background: #eaf1fb; padding: 14px; border-radius: 12px; }
+
+.beskjed { border-left: 5px solid var(--rod); }
+.advarsel { background: #fff4e0; border-left: 5px solid var(--oransje); }
+
+/* ---------- Fremgang: rutenettet ---------- */
+
+.rutenett {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 5px;
+  margin: 14px 0;
+}
+.celle {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  font-size: 0.75rem;
+  font-weight: bold;
+  background: #f4f2ea;
+  color: transparent;
+}
+.celle.fullfort { background: var(--gronn); color: white; }
+.celle.nesten { background: var(--oransje); color: white; font-size: 0.6rem; }
+.celle.glipp { background: var(--gra); }
+.celle.idag { outline: 2px solid var(--rod); background: white; }
+.celle.klikk { cursor: pointer; }
+
+.forklaring { display: flex; flex-wrap: wrap; gap: 12px; font-size: 0.75rem; }
+.forklaring i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+.forklaring .fullfort { background: var(--gronn); }
+.forklaring .nesten { background: var(--oransje); }
+.forklaring .glipp { background: var(--gra); }
+.forklaring .idag { outline: 2px solid var(--rod); }
+
+/* ---------- Belønninger ---------- */
+
+.belonning {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 0;
+  border-bottom: 1px solid #eee;
+  opacity: 0.5;
+}
+.belonning.opplast { opacity: 1; }
+.belonning small { display: block; opacity: 0.7; }
+.merke {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--bla);
+  color: white;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.opplast .merke { background: var(--rod); }
+.hake { display: flex; align-items: center; gap: 6px; font-weight: normal; }
+.hake input { width: auto; margin: 0; }
+
+.loggrad { border-bottom: 1px solid #eee; padding-bottom: 6px; }
+.loggrad small { display: block; opacity: 0.6; }
+
+.steg li, ul li { margin-bottom: 8px; line-height: 1.4; }
+
+/* ---------- Fanene nederst ---------- */
+
+.faner {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(10px);
+  border-top: 1px solid var(--gra);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.faner button {
+  flex: 1;
+  padding: 10px 0 8px;
+  border: 0;
+  background: none;
+  color: var(--bla);
+  opacity: 0.5;
+  font-size: 0.75rem;
+}
+.faner button span { display: block; font-size: 1.3rem; }
+.faner .aktiv { opacity: 1; font-weight: bold; }
+
+/* ---------- Belønningsvalg og feiring ---------- */
+
+.overlegg {
+  position: fixed;
+  inset: 0;
+  background: rgba(28, 37, 65, 0.6);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  z-index: 10;
+}
+.overlegg .kort { max-width: 380px; width: 100%; }
+.valg { display: grid; gap: 10px; margin-top: 14px; }
+.valgknapp {
+  padding: 16px;
+  font-size: 1.1rem;
+  border: 2px solid var(--bla);
+  border-radius: 14px;
+  background: white;
+  color: var(--bla);
+  font-weight: bold;
+}
+
+.feiring, .toast {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--bla);
+  color: white;
+  padding: 14px 22px;
+  border-radius: 30px;
+  font-weight: bold;
+  z-index: 20;
+  white-space: nowrap;
+}
+.toast { bottom: 100px; }
+.feiring { top: 40%; font-size: 1.3rem; animation: sprett 2.2s ease forwards; }
+
+@keyframes sprett {
+  0% { transform: translateX(-50%) scale(0.5); opacity: 0; }
+  15% { transform: translateX(-50%) scale(1.1); opacity: 1; }
+  25% { transform: translateX(-50%) scale(1); }
+  85% { opacity: 1; }
+  100% { opacity: 0; }
 }
