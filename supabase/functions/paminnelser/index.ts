@@ -90,7 +90,8 @@ function oslo() {
 
 // Sender et varsel til alle enhetene til én bruker
 async function send(brukerId: string, tittel: string, tekst: string) {
-  const { data: abonnementer } = await db.from('push_abonnement').select('*').eq('bruker_id', brukerId);
+  const { data: abonnementer, error } = await db.from('push_abonnement').select('*').eq('bruker_id', brukerId);
+  if (error) console.error('Klarte ikke hente abonnementer', error);
   for (const a of abonnementer || []) {
     try {
       await webpush.sendNotification(

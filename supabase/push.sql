@@ -34,7 +34,8 @@ begin
   perform net.http_post(
     url     := 'https://jlyiphltgjnwbvflxixv.supabase.co/functions/v1/Paminnelser',
     headers := jsonb_build_object('Content-Type', 'application/json', 'x-hemmelig', 'BYTT-MEG'),
-    body    := innhold
+    body    := innhold,
+    timeout_milliseconds := 30000
   );
 end;
 $$;
@@ -65,3 +66,9 @@ select cron.schedule(
   '*/30 * * * *',
   $$ select public.kall_paminnelser('{"type": "tick"}'::jsonb) $$
 );
+
+-- 6. Tjenesten (Edge Function) logger inn som «service_role» og trenger
+--    også tilgang til tabellene.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
